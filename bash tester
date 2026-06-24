@@ -1,0 +1,37 @@
+
+echo "Compiling code"
+g++ main.cpp -o program
+
+# Check if compilation failed
+if [ $? -ne 0 ]; then
+    echo "Compilation failed! Stopping tests."
+    exit 1
+fi
+
+echo "Compilation successful. Running tests"
+
+# 2. Run the tests
+passed=0
+failed=0
+
+for i in {1..5}
+do
+    # Run the program with the input file and save output to a temporary file
+    ./program < test$i.txt > temp_output.txt
+    
+    # Compare the actual output with the expected output
+    if cmp -s temp_output.txt expected$i.txt; then
+        echo "Test $i: PASS"
+        ((passed++))
+    else
+        echo "Test $i: FAIL"
+        ((failed++))
+    fi
+done
+
+# 3. Print final results
+echo "-----------------------"
+echo "Results: $passed Passed | $failed Failed"
+
+# Clean up temporary files
+rm temp_output.txt program
